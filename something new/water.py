@@ -7,10 +7,11 @@ pg.init()
 fps = 120
 clock = pg.time.Clock()
 
-display = pg.display.set_mode((1000, 700))
+display = pg.display.set_mode((500, 500))
 pg.display.set_caption("Water Test (W.I.P)")
 
 waterphoto = pg.transform.scale(pg.image.load("C:/Users/youse/Desktop/Art (mabye some pictures)/water.png"), (600, 270))
+gumball = pg.transform.scale(pg.image.load("C:/Users/youse/Desktop/Art (mabye some pictures)/yes.webp"), (50, 50)).convert_alpha()
 
 class Player:
     def __init__(self):
@@ -34,18 +35,16 @@ class Player:
         if pg.key.get_pressed()[pg.K_a]:
             self.xvelocity -= 500 * dt
 
-        if pg.key.get_pressed()[pg.K_SPACE] and self.canjump:
-            if self.rect.colliderect(water):
+        if self.rect.colliderect(thewater):
                 self.velocity -= 1800 * dt
                 self.canjump = False
-            else:
+
+        if pg.key.get_pressed()[pg.K_SPACE] and self.canjump:
                 self.velocity -= 60000 * dt
                 self.canjump = False
-        elif pg.key.get_pressed()[pg.K_w]:
-            self.velocity -= 1800 * dt
 
         if pg.key.get_pressed()[pg.K_s]:
-            self.velocity += 500 * dt
+            self.velocity += 3000 * dt
 
         for platforms in theplatform:
             if self.rect.colliderect(platforms):
@@ -55,7 +54,8 @@ class Player:
                 self.canjump = True
 
     def render(self):
-        pg.draw.rect(display, (255, 255, 255), self.rect)
+        # pg.draw.rect(display, (255, 255, 255), self.rect)
+        display.blit(gumball, self.rect)
 
 class Platform:
     def __init__(self, position):
@@ -75,7 +75,6 @@ class Water:
         if self.rect.colliderect(player):
             player.velocity -= 1200 * dt
             player.velocity /= 3 ** dt
-            player.canjump = True
 
     def render(self):
         display.blit(waterphoto , self.rect, special_flags=pg.BLEND_RGBA_ADD)
@@ -120,10 +119,10 @@ while run:
         willupdate = 0
         pause_screen.paused(display=display)
 
-    if pg.key.get_just_pressed()[pg.K_RETURN]:
+    if pg.key.get_just_pressed()[pg.K_RETURN] and unpaused == False:
         pause_screen.selectit = True
 
-    if pg.key.get_just_pressed()[pg.K_d]:
+    if pg.key.get_just_pressed()[pg.K_d] and unpaused == False:
         pause_screen.theselected += 1
         if pause_screen.theselected > 2:
             pause_screen.theselected = 1
@@ -131,6 +130,8 @@ while run:
     if pause_screen.selectit == True and pause_screen.theselected == 2:
         unpaused = True
         pause_screen.selectit = False
+    if pause_screen.selectit == True and pause_screen.theselected == 1:
+        run = False
 
     for event in pg.event.get():
         if event.type == pg.QUIT:
